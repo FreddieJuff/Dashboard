@@ -1,0 +1,14 @@
+{
+  "name": "Bets",
+  "short_name": "Bets",
+  "id": "./bets.html",
+  "start_url": "./bets.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f4",
+  "theme_color": "#0f3d2e",
+  "icons": [
+    { "src": "bets-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "bets-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

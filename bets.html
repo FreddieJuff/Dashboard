@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bets</title>
+<meta name="theme-color" content="#0f3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bets">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="bets.webmanifest">
+<link rel="apple-touch-icon" href="bets-touch-icon.png">
+<link rel="icon" type="image/png" href="bets-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f2f4;--card:#fff;--ink:#0b0b0c;--muted:#6e6e73;--line:#ececf0;--head:#0f3d2e;--acc:#c6f432;--ok:#1f9d4c;--ok-soft:#e5f6eb;--red:#e0352b;--red-soft:#fdeceb;--seg:#e4e4e8}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#121214;--ink:#f5f5f7;--muted:#8e8e93;--line:#222226;--head:#0c2e23;--ok:#30d158;--ok-soft:#0f2a17;--red:#ff453a;--red-soft:#2e1110;--seg:#1c1c1e}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+input,select{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 60px}
+header{background:var(--head);color:#fff;margin:0 -16px 14px;padding:calc(16px + env(safe-area-inset-top)) 20px 18px;border-radius:0 0 26px 26px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.sub{font-size:12px;opacity:.75}
+.gear{background:rgba(255,255,255,.14);color:#fff;border-radius:99px;width:40px;height:40px;display:grid;place-items:center;font-size:18px}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:99px;padding:3px;margin-top:14px}
+.seg button{flex:1;color:#fff;opacity:.75;font-weight:700;font-size:14px;padding:9px 0;border-radius:99px}
+.seg button.on{background:#fff;color:var(--head);opacity:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-weight:600;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700}
+.btn.ghost{background:var(--seg);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.45}
+.muted{color:var(--muted)}.small{font-size:12px}
+.ev h3{margin:0;font-size:15px;font-weight:700}
+.ev .when{font-size:12px;color:var(--muted)}
+.oc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.oc:first-of-type{border-top:0}
+.oc .nm{font-weight:600}
+.oc .bk{font-size:12px;color:var(--muted)}
+.price{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;text-align:right}
+.fair{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.edge{font-size:12px;font-weight:700;border-radius:8px;padding:3px 7px;text-align:center;min-width:54px}
+.edge.pos{background:var(--ok-soft);color:var(--ok)}
+.edge.neg{color:var(--muted)}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;padding:4px 0 10px}
+.books button{display:flex;justify-content:space-between;gap:6px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;min-height:40px;align-items:center}
+.books button b{font-variant-numeric:tabular-nums}
+.books button.best{outline:2px solid var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.up{color:var(--ok)}.down{color:var(--red)}
+.bet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.bet:first-child{border-top:0}
+.bet .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 12px;font-size:20px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sportrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.star{font-size:20px;width:44px;height:44px;color:var(--muted)}.star.on{color:#f5b301}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;display:none;z-index:10;max-width:90vw}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="row">
+    <div><div class="sub" id="credits">Odds feed not connected</div><h1>Bets</h1></div>
+    <button class="gear" id="gear" aria-label="Settings">⚙︎</button>
+  </div>
+  <div class="seg" id="tabs">
+    <button data-t="value" class="on">Value</button>
+    <button data-t="games">Games</button>
+    <button data-t="log">Bet log</button>
+  </div>
+</header>
+<main id="main"></main>
+<p class="note">Value means positive expected return over many bets, not a sure thing. Bet only what you can afford to lose · Gambling Help 1800 858 858</p>
+</div>
+
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const API='https://api.the-odds-api.com/v4';
+const KEY='bets.v1';
+const EXCH=/betfair_ex|matchbook|smarkets/;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString('en-AU',{minimumFractionDigits:Math.abs(n)%1?2:0,maximumFractionDigits:2});
+const pct=n=>(n>0?'+':'')+(n*100).toFixed(1)+'%';
+
+const def={key:'',settings:{bank:200,thr:2,kelly:0.25,minBooks:3,exch:false,fair:'cons'},
+  favs:['basketball_nba','basketball_nbl','cricket_big_bash','soccer_australia_aleague','soccer_epl'],
+  sport:'basketball_nba',sports:[],cache:{},bets:[],credits:null,tab:'value'};
+let S;
+try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings)}catch(e){S=structuredClone(def)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}};
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+
+async function api(path,params={}){
+  if(!S.key)throw new Error('Add your Odds API key in settings first');
+  const u=new URL(API+path);u.searchParams.set('apiKey',S.key);
+  for(const[k,v]of Object.entries(params))u.searchParams.set(k,v);
+  const r=await fetch(u);
+  const rem=r.headers.get('x-requests-remaining'),used=r.headers.get('x-requests-used');
+  if(rem!=null){S.credits={rem:+rem,used:+used,t:Date.now()}}
+  if(!r.ok){let m='Odds feed error '+r.status;try{const j=await r.json();if(j.message)m=j.message}catch(e){}throw new Error(m)}
+  return r.json();
+}
+const NAMES={basketball_nba:'NBA',basketball_nbl:'NBL',cricket_big_bash:'Big Bash',soccer_australia_aleague:'A-League',soccer_epl:'EPL',aussierules_afl:'AFL',rugbyleague_nrl:'NRL'};
+const sportTitle=k=>(S.sports.find(s=>s.key===k)||{}).title||NAMES[k]||k.replace(/_/g,' ');
+
+// ---- maths ----
+function analyse(ev){
+  const books=(ev.bookmakers||[]).map(b=>{const m=(b.markets||[]).find(m=>m.key==='h2h');return m&&{key:b.key,title:b.title,oc:m.outcomes}}).filter(Boolean);
+  const names=[...new Set(books.flatMap(b=>b.oc.map(o=>o.name)))];
+  const full=books.filter(b=>names.every(n=>b.oc.some(o=>o.name===n&&o.price>1)));
+  const norm=b=>{const imp=names.map(n=>1/b.oc.find(o=>o.name===n).price);const s=imp.reduce((a,c)=>a+c,0);return imp.map(x=>x/s)};
+  let fairSrc=full.filter(b=>!EXCH.test(b.key)),how='consensus';
+  if(S.settings.fair==='bf'){const bf=full.find(b=>b.key.startsWith('betfair_ex'));if(bf){fairSrc=[bf];how='Betfair'}}
+  if(!fairSrc.length)fairSrc=full;
+  const probs=names.map((n,i)=>fairSrc.length?fairSrc.reduce((a,b)=>a+norm(b)[i],0)/fairSrc.length:null);
+  const out=names.map((n,i)=>{
+    const quotes=books.map(b=>({book:b.title,bk:b.key,price:(b.oc.find(o=>o.name===n)||{}).price})).filter(q=>q.price>1).sort((a,b)=>b.price-a.price);
+    const pick=quotes.filter(q=>S.settings.exch||!EXCH.test(q.bk));
+    const best=pick[0]||null,p=probs[i];
+    const edge=best&&p?best.price*p-1:null;
+    return{name:n,p,fair:p?1/p:null,best,quotes,edge,n:fairSrc.length};
+  });
+  return{books:fairSrc.length,how,out};
+}
+function kelly(price,p){
+  const f=(price*p-1)/(price-1);if(!(f>0))return 0;
+  const s=S.settings.bank*S.settings.kelly*f;
+  return Math.max(1,Math.round(Math.min(s,S.settings.bank*0.05)));
+}
+const when=t=>new Date(t).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+
+// ---- loading ----
+async function loadSports(){
+  try{const list=await api('/sports/');S.sports=list.filter(s=>s.active&&!s.has_outrights).map(s=>({key:s.key,title:s.title,group:s.group}));save();render()}
+  catch(e){toast(e.message)}
+}
+async function loadOdds(keys){
+  let n=0;
+  for(const k of keys){
+    try{
+      const evs=await api(`/sports/${k}/odds/`,{regions:'au',markets:'h2h',oddsFormat:'decimal'});
+      S.cache[k]={t:Date.now(),events:evs};n++;
+      // remember the last fair price seen before each logged game starts (closing line)
+      for(const b of S.bets){if(b.status!=='open')continue;const ev=evs.find(e=>e.id===b.ev);if(!ev||new Date(ev.commence_time)<Date.now())continue;
+        const o=analyse(ev).out.find(o=>o.name===b.sel);if(o&&o.fair){b.close=+o.fair.toFixed(3);b.closeT=Date.now()}}
+    }catch(e){toast(sportTitle(k)+': '+e.message)}
+  }
+  // drop cached games that have started
+  for(const k in S.cache){S.cache[k].events=S.cache[k].events.filter(e=>new Date(e.commence_time)>Date.now()-3*3600e3)}
+  save();render();if(n)toast('Odds updated');
+}
+
+// ---- views ----
+function head(){
+  const c=S.credits;
+  $('credits').textContent=!S.key?'Odds feed not connected':c?`${c.rem} credits left this month`:'Odds feed connected';
+  for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.t===S.tab);
+}
+function sportChips(){
+  const keys=[...new Set([...S.favs,S.sport])];
+  return `<div class="chips">${keys.map(k=>`<button class="chip ${k===S.sport?'on':''}" data-sport="${esc(k)}">${esc(sportTitle(k))}</button>`).join('')}<button class="chip" data-act="sports">All sports…</button></div>`;
+}
+function noKey(){
+  return `<div class="card"><h3 style="margin:0 0 6px">Connect the odds feed</h3><p class="muted" style="margin:0 0 12px">Get a free key from the-odds-api.com (500 credits a month), then paste it into settings. Each sport you update costs 1 credit.</p><div class="row" style="justify-content:flex-start;gap:8px"><a class="btn ghost" href="https://the-odds-api.com/#get-access" target="_blank" rel="noopener">Get a key</a><button class="btn" data-act="settings">Add key</button></div></div>`;
+}
+function vValue(){
+  const rows=[];
+  for(const[k,c]of Object.entries(S.cache))for(const ev of c.events){
+    if(new Date(ev.commence_time)<Date.now())continue;
+    const a=analyse(ev);if(a.books<S.settings.minBooks)continue;
+    for(const o of a.out)if(o.edge!=null&&o.edge*100>=S.settings.thr)rows.push({k,ev,o});
+  }
+  rows.sort((a,b)=>b.o.edge-a.o.edge);
+  const favs=S.favs.length;
+  const oldest=Object.values(S.cache).reduce((m,c)=>Math.min(m,c.t),Infinity);
+  return (S.key?'':noKey())+`<div class="card"><div class="row"><div><b>Scan your favourites</b><div class="small muted">${favs} sports · ${favs} credits${isFinite(oldest)?' · last scan '+ago(oldest):''}</div></div><button class="btn sm" data-act="scan" ${S.key&&favs?'':'disabled'}>Scan</button></div></div>`+
+  (rows.length?`<div class="card">${rows.map(({k,ev,o})=>`
+    <button class="oc" data-log="${esc(k)}|${esc(ev.id)}|${esc(o.name)}|${esc(o.best.book)}|${o.best.price}">
+      <div><div class="nm">${esc(o.name)}</div><div class="bk">${esc(ev.home_team)} v ${esc(ev.away_team)} · ${esc(sportTitle(k))}</div><div class="bk">${when(ev.commence_time)} · ${esc(o.best.book)} · stake ${money(kelly(o.best.price,o.p))}</div></div>
+      <div><div class="price">${o.best.price.toFixed(2)}</div><div class="fair">fair ${o.fair.toFixed(2)}</div></div>
+      <div class="edge pos">${pct(o.edge)}</div>
+    </button>`).join('')}</div><p class="small muted">Tap a bet to log it after you place it. Stakes are ${S.settings.kelly===1?'full':S.settings.kelly===.5?'half':'quarter'}-Kelly on your ${money(S.settings.bank)} bankroll, capped at 5%.</p>`
+  :`<div class="empty">${Object.keys(S.cache).length?`No prices beat the fair odds by ${S.settings.thr}% or more right now. Most of the time there won't be many. That's normal.`:'Scan to look for prices that beat the fair odds.'}</div>`);
+}
+let open={};
+function vGames(){
+  const c=S.cache[S.sport];
+  let h=sportChips()+(S.key?'':noKey());
+  h+=`<div class="card"><div class="row"><div><b>${esc(sportTitle(S.sport))}</b><div class="small muted">${c?'Updated '+ago(c.t)+' · ':''}1 credit to update</div></div><button class="btn sm" data-act="odds" ${S.key?'':'disabled'}>Update odds</button></div></div>`;
+  if(!c)return h+`<div class="empty">No odds loaded for this sport yet.</div>`;
+  const evs=c.events.filter(e=>new Date(e.commence_time)>Date.now()).sort((a,b)=>new Date(a.commence_time)-new Date(b.commence_time));
+  if(!evs.length)return h+`<div class="empty">No upcoming games with Australian odds.</div>`;
+  return h+evs.map(ev=>{const a=analyse(ev);return `<div class="card ev"><h3>${esc(ev.home_team)} v ${esc(ev.away_team)}</h3><div class="when">${when(ev.commence_time)} · fair odds from ${a.how==='Betfair'?'Betfair':a.books+' bookies'}</div>
+    ${a.out.map(o=>{const id=ev.id+'|'+o.name;return `<button class="oc" data-open="${esc(id)}"><div><div class="nm">${esc(o.name)}</div><div class="bk">${o.best?'best at '+esc(o.best.book):'no price'}</div></div>
+      <div><div class="price">${o.best?o.best.price.toFixed(2):'–'}</div><div class="fair">${o.fair?'fair '+o.fair.toFixed(2):''}</div></div>
+      <div class="edge ${o.edge>0?'pos':'neg'}">${o.edge==null?'':pct(o.edge)}</div></button>
+      ${open[id]?`<div class="books">${o.quotes.map((q,i)=>`<button class="${q===o.best?'best':''}" data-log="${esc(S.sport)}|${esc(ev.id)}|${esc(o.name)}|${esc(q.book)}|${q.price}"><span>${esc(q.book)}</span><b>${q.price.toFixed(2)}</b></button>`).join('')}</div>`:''}`}).join('')}</div>`}).join('');
+}
+function vLog(){
+  const st=S.bets.filter(b=>b.status!=='open'&&b.status!=='void'),opn=S.bets.filter(b=>b.status==='open');
+  const staked=st.reduce((a,b)=>a+b.stake,0),pl=st.reduce((a,b)=>a+b.pl,0);
+  const clv=S.bets.filter(b=>b.close),avgClv=clv.length?clv.reduce((a,b)=>a+(b.odds/b.close-1),0)/clv.length:null;
+  const won=st.filter(b=>b.status==='won').length;
+  let h=`<div class="stats">
+    <div class="stat"><b class="${pl>0?'up':pl<0?'down':''}">${money(pl)}</b><span>Profit</span></div>
+    <div class="stat"><b>${staked?pct(pl/staked):'–'}</b><span>ROI</span></div>
+    <div class="stat"><b class="${avgClv>0?'up':avgClv<0?'down':''}">${avgClv==null?'–':pct(avgClv)}</b><span>Beat close</span></div>
+    <div class="stat"><b>${st.length}</b><span>Settled</span></div>
+    <div class="stat"><b>${st.length?Math.round(won/st.length*100)+'%':'–'}</b><span>Won</span></div>
+    <div class="stat"><b>${money(S.settings.bank+pl)}</b><span>Bankroll</span></div></div>
+    <p class="small muted" style="margin:-4px 0 12px">"Beat close" compares your odds with the last fair price seen before the game started. Staying positive over 100+ bets is the real sign of an edge, even through losing runs.</p>`;
+  h+=`<div class="card"><div class="row"><b>Open bets (${opn.length})</b>${opn.length?`<button class="btn sm ghost" data-act="results" ${S.key?'':'disabled'}>Check results</button>`:''}</div>${opn.length?opn.map(betRow).join(''):'<div class="empty">No open bets. Tap a price in Value or Games to log one.</div>'}</div>`;
+  const done=S.bets.filter(b=>b.status!=='open').slice().reverse();
+  if(done.length)h+=`<div class="card"><b>Settled</b>${done.map(betRow).join('')}</div>`;
+  h+=`<button class="btn ghost" data-act="manual" style="width:100%">Log a bet by hand</button>`;
+  return h;
+}
+function betRow(b){
+  const res=b.status==='open'?'':b.status==='void'?'Void':`<span class="${b.pl>=0?'up':'down'}">${money(b.pl)}</span>`;
+  return `<div class="bet"><div><b>${esc(b.sel)}</b> @ ${b.odds.toFixed(2)}<div class="small muted">${esc(b.home?b.home+' v '+b.away:b.sport)} · ${esc(b.book)} · ${money(b.stake)}${b.start?' · '+when(b.start):''}${b.close?` · closed ${b.close.toFixed(2)} (${pct(b.odds/b.close-1)})`:''}</div></div><div style="text-align:right;font-weight:700">${res}</div>
+    <div class="acts">${b.status==='open'?`<button class="btn sm" data-set="${b.id}|won">Won</button><button class="btn sm ghost" data-set="${b.id}|lost">Lost</button><button class="btn sm ghost" data-set="${b.id}|void">Void</button>`:`<button class="btn sm ghost" data-set="${b.id}|open">Reopen</button>`}<button class="btn sm ghost" data-del="${b.id}">Delete</button></div></div>`;
+}
+function render(){head();$('main').innerHTML=S.tab==='value'?vValue():S.tab==='games'?vGames():vLog()}
+
+// ---- sheets ----
+const sheet=html=>{$('sheetBody').innerHTML=html;$('sheet').classList.add('open')};
+const close=()=>$('sheet').classList.remove('open');
+function settingsSheet(){
+  const s=S.settings;
+  sheet(`<h2>Settings</h2>
+  <label for="sKey">Odds API key</label><input id="sKey" type="password" autocomplete="off" value="${esc(S.key)}" placeholder="Paste your key">
+  <div class="hint">Saved only on this device. Free key at the-odds-api.com.</div>
+  <div class="grid2"><div><label for="sBank">Betting bankroll ($)</label><input id="sBank" type="number" inputmode="decimal" value="${s.bank}"></div>
+  <div><label for="sThr">Show value from (%)</label><input id="sThr" type="number" inputmode="decimal" step="0.5" value="${s.thr}"></div></div>
+  <div class="grid2"><div><label for="sKelly">Stake size</label><select id="sKelly">${[[.1,'Tenth-Kelly (safest)'],[.25,'Quarter-Kelly'],[.5,'Half-Kelly'],[1,'Full Kelly (risky)']].map(([v,t])=>`<option value="${v}" ${s.kelly==v?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div><label for="sMin">Min bookies for a fair price</label><input id="sMin" type="number" inputmode="numeric" value="${s.minBooks}"></div></div>
+  <label for="sFair">Fair price from</label><select id="sFair"><option value="cons" ${s.fair==='cons'?'selected':''}>Average of all bookies, margin removed</option><option value="bf" ${s.fair==='bf'?'selected':''}>Betfair exchange, when it has a market</option></select>
+  <label style="display:flex;gap:10px;align-items:center"><input id="sExch" type="checkbox" style="width:22px;height:22px" ${s.exch?'checked':''}> Include Betfair in best prices</label>
+  <div class="hint">Off by default because Betfair takes commission on winnings.</div>
+  <div style="display:flex;gap:8px;margin-top:18px"><button class="btn" data-act="saveSet" style="flex:1">Save</button><button class="btn ghost" data-act="close">Cancel</button></div>
+  <h2 style="margin-top:26px">Backup</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="export">Download backup</button><label class="btn ghost sm" style="margin:0">Restore backup<input type="file" id="imp" accept="application/json" hidden></label></div>`);
+}
+function sportsSheet(q=''){
+  const list=S.sports.filter(s=>!q||(s.title+' '+s.group).toLowerCase().includes(q.toLowerCase()));
+  const groups=[...new Set(list.map(s=>s.group))];
+  sheet(`<div class="row"><h2>All sports</h2><button class="btn sm ghost" data-act="close">Done</button></div>
+  ${S.sports.length?`<input id="sq" placeholder="Search" value="${esc(q)}">`:`<p class="muted">Loading the sports list (free, no credits)…</p>`}
+  <p class="small muted">Star a sport to add it to your chips and scans. Horse racing isn't in this odds feed.</p>
+  ${groups.map(g=>`<div style="margin-top:10px"><b class="small muted">${esc(g)}</b>${list.filter(s=>s.group===g).map(s=>`<div class="sportrow"><button style="flex:1;text-align:left;min-height:44px" data-pick="${esc(s.key)}">${esc(s.title)}</button><button class="star ${S.favs.includes(s.key)?'on':''}" data-fav="${esc(s.key)}" aria-label="Favourite">★</button></div>`).join('')}</div>`).join('')}`);
+  if(!S.sports.length&&S.key)loadSports().then(()=>$('sheet').classList.contains('open')&&sportsSheet());
+}
+function logSheet(p){
+  const ev=p.k&&S.cache[p.k]?.events.find(e=>e.id===p.id);
+  const o=ev&&analyse(ev).out.find(o=>o.name===p.sel);
+  const stake=o&&o.p?kelly(p.price,o.p):'';
+  sheet(`<h2>Log a bet</h2>
+  ${ev?`<p class="muted" style="margin:0">${esc(ev.home_team)} v ${esc(ev.away_team)} · ${when(ev.commence_time)}</p>`:`<label for="lEv">Game</label><input id="lEv" placeholder="e.g. Lakers v Celtics">`}
+  <label for="lSel">Selection</label><input id="lSel" value="${esc(p.sel||'')}">
+  <div class="grid2"><div><label for="lBook">Bookie</label><input id="lBook" value="${esc(p.book||'')}"></div><div><label for="lOdds">Odds taken</label><input id="lOdds" type="number" inputmode="decimal" step="0.01" value="${p.price||''}"></div></div>
+  <label for="lStake">Stake ($)</label><input id="lStake" type="number" inputmode="decimal" value="${stake}">
+  ${o&&o.p?`<div class="hint">Fair odds ${o.fair.toFixed(2)} · edge ${pct(p.price*o.p-1)} · suggested stake ${money(stake)}</div>`:''}
+  <div class="hint">Check the bookie's price before you place it. Odds move.</div>
+  <div style="display:flex;gap:8px;margin-top:18px"><button class="btn" data-act="saveBet" style="flex:1">Log bet</button><button class="btn ghost" data-act="close">Cancel</button></div>`);
+  logSheet.p={...p,ev,fair:o&&o.fair?+o.fair.toFixed(3):null};
+}
+
+// ---- results ----
+async function checkResults(){
+  const opn=S.bets.filter(b=>b.status==='open'&&b.ev&&b.sk);
+  const by={};for(const b of opn)(by[b.sk]||=[]).push(b);
+  let n=0;
+  for(const[k,bs]of Object.entries(by)){
+    try{
+      const res=await api(`/sports/${k}/scores/`,{daysFrom:3,eventIds:bs.map(b=>b.ev).join(',')});
+      for(const r of res){if(!r.completed||!r.scores)continue;
+        const sc=r.scores.map(s=>({n:s.name,v:parseFloat(s.score)}));const top=Math.max(...sc.map(s=>s.v));const w=sc.filter(s=>s.v===top);
+        const winner=w.length>1?'Draw':w[0].n;
+        for(const b of bs.filter(b=>b.ev===r.id)){settle(b,b.sel===winner?'won':'lost');n++}}
+    }catch(e){toast(e.message)}
+  }
+  save();render();toast(n?`Settled ${n} bet${n>1?'s':''}`:'No finished games yet (checks the last 3 days, 2 credits a sport)');
+}
+function settle(b,st){b.status=st;b.pl=st==='won'?+(b.stake*(b.odds-1)).toFixed(2):st==='lost'?-b.stake:0}
+
+// ---- events ----
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-act]');
+  if(e.target===$('sheet'))return close();
+  if(!t)return;
+  const d=t.dataset;
+  if(d.t){S.tab=d.t;save();render();scrollTo(0,0)}
+  else if(t.id==='gear')settingsSheet();
+  else if(d.sport){S.sport=d.sport;save();render()}
+  else if(d.open){open[d.open]=!open[d.open];render()}
+  else if(d.log){const[k,id,sel,book,price]=d.log.split('|');logSheet({k,id,sel,book,price:+price})}
+  else if(d.pick){S.sport=d.pick;S.tab='games';save();close();render()}
+  else if(d.fav){const i=S.favs.indexOf(d.fav);i<0?S.favs.push(d.fav):S.favs.splice(i,1);save();t.classList.toggle('on');render()}
+  else if(d.set){const[id,st]=d.set.split('|');const b=S.bets.find(b=>b.id===id);if(b){if(st==='open'){b.status='open';b.pl=0}else settle(b,st);save();render()}}
+  else if(d.del){if(t.dataset.sure){S.bets=S.bets.filter(b=>b.id!==d.del);save();render()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
+  else if(d.act){({
+    close,settings:settingsSheet,sports:()=>sportsSheet(),
+    scan:async()=>{t.disabled=true;t.textContent='Scanning…';await loadOdds(S.favs)},
+    odds:async()=>{t.disabled=true;t.textContent='Updating…';await loadOdds([S.sport])},
+    results:async()=>{t.disabled=true;t.textContent='Checking…';await checkResults()},
+    manual:()=>logSheet({}),
+    saveSet:()=>{const n=(id,f)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:f};const s=S.settings;
+      const nk=$('sKey').value.trim();const changed=nk!==S.key;S.key=nk;
+      s.bank=n('sBank',s.bank);s.thr=n('sThr',s.thr);s.kelly=+$('sKelly').value;s.minBooks=Math.max(1,Math.round(n('sMin',s.minBooks)));s.fair=$('sFair').value;s.exch=$('sExch').checked;
+      save();close();render();if(changed&&S.key)loadSports()},
+    saveBet:()=>{const p=logSheet.p,odds=parseFloat($('lOdds').value),stake=parseFloat($('lStake').value),sel=$('lSel').value.trim();
+      if(!sel||!(odds>1)||!(stake>0))return toast('Add a selection, odds above 1 and a stake');
+      const ev=p.ev;S.bets.push({id:Date.now().toString(36),ev:ev?.id||'',sk:ev?p.k:'',sport:ev?sportTitle(p.k):($('lEv')?.value.trim()||'Bet'),home:ev?.home_team||'',away:ev?.away_team||'',start:ev?.commence_time||'',sel,book:$('lBook').value.trim(),odds,stake,status:'open',pl:0,placed:Date.now(),close:p.fair||null});
+      save();close();S.tab='log';render();toast('Bet logged')},
+    export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({bets:S.bets,settings:S.settings,favs:S.favs},null,1)],{type:'application/json'}));a.download='bets-backup.json';a.click()}
+  }[d.act]||(()=>{}))()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){const q=e.target.value;sportsSheet(q);const i=$('sq');i.focus();i.setSelectionRange(q.length,q.length)}});
+document.addEventListener('change',async e=>{if(e.target.id==='imp'&&e.target.files[0]){try{const j=JSON.parse(await e.target.files[0].text());if(Array.isArray(j.bets))S.bets=j.bets;if(j.settings)Object.assign(S.settings,j.settings);if(Array.isArray(j.favs))S.favs=j.favs;save();close();render();toast('Backup restored')}catch(err){toast('That file is not a Bets backup')}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+render();
+if(S.key&&!S.sports.length)loadSports();
+}
+</script>
+</body>
+</html>
