@@ -103,12 +103,13 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 const API='https://api.the-odds-api.com/v4';
 const KEY='bets.v1';
 const EXCH=/betfair_ex|matchbook|smarkets/;
+const BOOKS=[['sportsbet','Sportsbet'],['ladbrokes_au','Ladbrokes'],['neds','Neds'],['pointsbetau','PointsBet'],['tab','TAB'],['unibet','Unibet'],['betr_au','Betr'],['betright','BetRight'],['playup','PlayUp'],['picklebet_au','Picklebet'],['swiftbet','Swiftbet'],['tabtouch','TABtouch'],['betfair_ex_au','Betfair Exchange']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString('en-AU',{minimumFractionDigits:Math.abs(n)%1?2:0,maximumFractionDigits:2});
 const pct=n=>(n>0?'+':'')+(n*100).toFixed(1)+'%';
 
-const def={key:'',settings:{bank:200,thr:2,kelly:0.25,minBooks:3,exch:false,fair:'cons',maxOdds:5},
+const def={key:'',settings:{bank:200,thr:2,kelly:0.25,minBooks:3,exch:false,fair:'cons',maxOdds:5,mine:['sportsbet','ladbrokes_au','neds','pointsbetau']},
   favs:['basketball_nba','basketball_nbl','cricket_big_bash','soccer_australia_aleague','soccer_epl'],
   sport:'basketball_nba',sports:[],cache:{},bets:[],credits:null,tab:'value'};
 let S;
@@ -146,7 +147,8 @@ function analyse(ev){
   const probs=names.map((n,i)=>fairSrc.length?fairSrc.reduce((a,b)=>a+norm(b)[i],0)/fairSrc.length:null);
   const out=names.map((n,i)=>{
     const quotes=books.map(b=>({book:b.title,bk:b.key,price:(b.oc.find(o=>o.name===n)||{}).price})).filter(q=>q.price>1).sort((a,b)=>b.price-a.price);
-    const pick=quotes.filter(q=>S.settings.exch||!EXCH.test(q.bk));
+    const mine=S.settings.mine||[];
+    const pick=quotes.filter(q=>mine.length?mine.includes(q.bk):(S.settings.exch||!EXCH.test(q.bk)));
     const best=pick[0]||null,p=probs[i];
     const edge=best&&p?best.price*p-1:null;
     return{name:n,p,fair:p?1/p:null,best,quotes,edge,n:fairSrc.length};
@@ -227,7 +229,7 @@ function vGames(){
     ${a.out.map(o=>{const id=ev.id+'|'+o.name;return `<button class="oc" data-open="${esc(id)}"><div><div class="nm">${esc(o.name)}</div><div class="bk">${o.best?'best at '+esc(o.best.book):'no price'}</div></div>
       <div><div class="price">${o.best?o.best.price.toFixed(2):'–'}</div><div class="fair">${o.fair?'fair '+o.fair.toFixed(2):''}</div></div>
       <div class="edge ${o.edge>0&&!tooLong(o.best.price)?'pos':'neg'}" ${o.best&&tooLong(o.best.price)?'title="Above your max odds"':''}>${o.edge==null?'':pct(o.edge)}</div></button>
-      ${open[id]?`<div class="books">${o.quotes.map((q,i)=>`<button class="${q===o.best?'best':''}" data-log="${esc(S.sport)}|${esc(ev.id)}|${esc(o.name)}|${esc(q.book)}|${q.price}"><span>${esc(q.book)}</span><b>${q.price.toFixed(2)}</b></button>`).join('')}</div>`:''}`}).join('')}</div>`}).join('');
+      ${open[id]?`<div class="books">${o.quotes.map((q,i)=>`<button class="${q===o.best?'best':''}" style="${(S.settings.mine||[]).length&&!S.settings.mine.includes(q.bk)?'opacity:.45':''}" data-log="${esc(S.sport)}|${esc(ev.id)}|${esc(o.name)}|${esc(q.book)}|${q.price}"><span>${esc(q.book)}</span><b>${q.price.toFixed(2)}</b></button>`).join('')}</div>`:''}`}).join('')}</div>`}).join('');
 }
 function vLog(){
   const st=S.bets.filter(b=>b.status!=='open'&&b.status!=='void'),opn=S.bets.filter(b=>b.status==='open');
@@ -270,7 +272,9 @@ function settingsSheet(){
   <label for="sMax">Max odds for value bets ($)</label><input id="sMax" type="number" inputmode="decimal" step="0.5" value="${s.maxOdds}">
   <div class="hint">Longshots above this are left off the Value list. Set 0 to show everything.</div>
   <label for="sFair">Fair price from</label><select id="sFair"><option value="cons" ${s.fair==='cons'?'selected':''}>Average of all bookies, margin removed</option><option value="bf" ${s.fair==='bf'?'selected':''}>Betfair exchange, when it has a market</option></select>
-  <label style="display:flex;gap:10px;align-items:center"><input id="sExch" type="checkbox" style="width:22px;height:22px" ${s.exch?'checked':''}> Include Betfair in best prices</label>
+  <label>My bookies</label><div class="hint" style="margin:0 0 6px">Best prices and value bets only come from these. Every bookie still counts towards the fair price. Untick all to use every bookie.</div>
+  <div class="books" style="padding:0">${BOOKS.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500;background:var(--card);border-radius:10px;padding:8px 10px;min-height:44px"><input type="checkbox" class="mb" value="${k}" style="width:20px;height:20px" ${(s.mine||[]).includes(k)?'checked':''}>${t}</label>`).join('')}</div>
+  <label style="display:flex;gap:10px;align-items:center"><input id="sExch" type="checkbox" style="width:22px;height:22px" ${s.exch?'checked':''}> Include Betfair in best prices (when My bookies is empty)</label>
   <div class="hint">Off by default because Betfair takes commission on winnings.</div>
   <div style="display:flex;gap:8px;margin-top:18px"><button class="btn" data-act="saveSet" style="flex:1">Save</button><button class="btn ghost" data-act="close">Cancel</button></div>
   <h2 style="margin-top:26px">Backup</h2>
@@ -341,7 +345,7 @@ document.addEventListener('click',e=>{
     manual:()=>logSheet({}),
     saveSet:()=>{const n=(id,f)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:f};const s=S.settings;
       const nk=$('sKey').value.trim();const changed=nk!==S.key;S.key=nk;
-      s.bank=n('sBank',s.bank);s.thr=n('sThr',s.thr);s.kelly=+$('sKelly').value;s.minBooks=Math.max(1,Math.round(n('sMin',s.minBooks)));s.maxOdds=n('sMax',s.maxOdds);s.fair=$('sFair').value;s.exch=$('sExch').checked;
+      s.bank=n('sBank',s.bank);s.thr=n('sThr',s.thr);s.kelly=+$('sKelly').value;s.minBooks=Math.max(1,Math.round(n('sMin',s.minBooks)));s.maxOdds=n('sMax',s.maxOdds);s.mine=[...document.querySelectorAll('.mb:checked')].map(c=>c.value);s.fair=$('sFair').value;s.exch=$('sExch').checked;
       save();close();render();if(changed&&S.key)loadSports()},
     saveBet:()=>{const p=logSheet.p,odds=parseFloat($('lOdds').value),stake=parseFloat($('lStake').value),sel=$('lSel').value.trim();
       if(!sel||!(odds>1)||!(stake>0))return toast('Add a selection, odds above 1 and a stake');
